@@ -25,9 +25,10 @@ $games = $stmt->fetchAll();
     <div class="games-grid">
         <?php foreach ($games as $game): ?>
         <a href="game_detail.php?id=<?= $game['id'] ?>" style="text-decoration:none;">
-            <div class="game-card">
-                <img src="<?= $game['image_url'] ? htmlspecialchars($game['image_url']) : 'https://via.placeholder.com/400x200/1a1a2e/7c6af7?text='.urlencode($game['title']) ?>" alt="<?= htmlspecialchars($game['title']) ?>">
-                <div class="game-card-body">
+            <div class="img-wrapper">
+                    <img src="<?= $game['image_url'] ? htmlspecialchars($game['image_url']) : 'https://via.placeholder.com/300x400/1a1a2e/7c6af7?text='.urlencode($game['title']) ?>" 
+                alt="">
+            </div>
                     <h3><?= htmlspecialchars($game['title']) ?></h3>
                     <span class="genre"><?= htmlspecialchars($game['genre_name']) ?></span>
                     <p class="year"><?= $game['release_year'] ?> · <?= htmlspecialchars($game['platform']) ?></p>
