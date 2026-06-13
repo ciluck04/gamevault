@@ -279,3 +279,17 @@ footer {
     margin-top: 60px;
     font-size: 13px;
 }
+
+.game-card img[alt]::after {
+    display: none;
+}
+
+.game-card img {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    object-position: center top;
+    background-color: #2a2a4a;
+    display: block;
+    font-size: 0;
+}
