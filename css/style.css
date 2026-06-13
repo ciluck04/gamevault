@@ -293,3 +293,8 @@ footer {
     display: block;
     font-size: 0;
 }
+
+.game-card img {
+    font-size: 0 !important;
+    color: transparent !important;
+}
