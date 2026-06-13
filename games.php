@@ -41,7 +41,6 @@ $genres = $pdo->query("SELECT * FROM genres ORDER BY name")->fetchAll();
     <div class="games-grid">
         <?php foreach ($games as $game): ?>
         <a href="game_detail.php?id=<?= $game['id'] ?>" style="text-decoration:none;">
-            <div class="game-card">
                 <div class="img-wrapper">
                     <img src="<?= $game['image_url'] ? htmlspecialchars($game['image_url']) : 'https://via.placeholder.com/300x400/1a1a2e/7c6af7?text='.urlencode($game['title']) ?>" 
                      alt="">
