@@ -137,29 +137,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             <?php endif; ?>
 
-            <!-- Lista życzeń -->
-            <h2 class="section-title">Lista <span>życzeń</span></h2>
-            <?php if (empty($wishlist)): ?>
-                <p style="color:#888; margin-top:16px;">Twoja lista życzeń jest pusta.</p>
-            <?php else: ?>
-                <div class="games-grid" style="margin-top:16px;">
-                    <?php foreach ($wishlist as $game): ?>
-                    <a href="game_detail.php?id=<?= $game['id'] ?>" style="text-decoration:none;">
-                        <div class="img-wrapper">
-                            <img src="<?= $game['image_url'] ? htmlspecialchars($game['image_url']) : 'https://via.placeholder.com/300x400/1a1a2e/7c6af7?text='.urlencode($game['title']) ?>" 
-                            alt="">
-                        </div>
-                                <h3><?= htmlspecialchars($game['title']) ?></h3>
-                                <span class="genre"><?= htmlspecialchars($game['genre_name']) ?></span>
-                                <p class="year"><?= $game['release_year'] ?></p>
-                            </div>
-                        </div>
-                    </a>
-                    <?php endforeach; ?>
+<!-- Lista życzeń -->
+<h2 class="section-title">Lista <span>życzeń</span></h2>
+<?php if (empty($wishlist)): ?>
+    <p style="color:#888; margin-top:16px;">Twoja lista życzeń jest pusta.</p>
+<?php else: ?>
+    <div class="games-grid" style="margin-top:16px;">
+        <?php foreach ($wishlist as $game): ?>
+        <a href="game_detail.php?id=<?= $game['id'] ?>" style="text-decoration:none;">
+            <div class="game-card">
+                <div class="img-wrapper">
+                    <img src="<?= $game['image_url'] ? htmlspecialchars($game['image_url']) : 'https://via.placeholder.com/300x400/1a1a2e/7c6af7?text='.urlencode($game['title']) ?>" 
+                         alt="">
                 </div>
-            <?php endif; ?>
-        </div>
+                <div class="game-card-body">
+                    <h3><?= htmlspecialchars($game['title']) ?></h3>
+                    <span class="genre"><?= htmlspecialchars($game['genre_name']) ?></span>
+                    <p class="year"><?= $game['release_year'] ?></p>
+                </div>
+            </div>
+        </a>
+        <?php endforeach; ?>
     </div>
-</div>
+<?php endif; ?>
 
 <?php require 'includes/footer.php'; ?>
