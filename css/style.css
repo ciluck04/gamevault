@@ -110,8 +110,8 @@ nav ul li a:hover {
 /* KARTY GIER */
 .games-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 24px;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
     margin-top: 30px;
 }
 
@@ -130,9 +130,11 @@ nav ul li a:hover {
 
 .game-card img {
     width: 100%;
-    height: 160px;
+    height: 280px;
     object-fit: cover;
+    object-position: center top;
     background-color: #2a2a4a;
+    display: block;
 }
 
 .game-card-body {
