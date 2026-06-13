@@ -26,7 +26,7 @@ $games = $stmt->fetchAll();
         <?php foreach ($games as $game): ?>
         <a href="game_detail.php?id=<?= $game['id'] ?>" style="text-decoration:none;">
             <div class="game-card">
-                <img src="https://via.placeholder.com/400x200/1a1a2e/7c6af7?text=<?= urlencode($game['title']) ?>" alt="<?= htmlspecialchars($game['title']) ?>">
+                <img src="<?= $game['image_url'] ? htmlspecialchars($game['image_url']) : 'https://via.placeholder.com/400x200/1a1a2e/7c6af7?text='.urlencode($game['title']) ?>" alt="<?= htmlspecialchars($game['title']) ?>">
                 <div class="game-card-body">
                     <h3><?= htmlspecialchars($game['title']) ?></h3>
                     <span class="genre"><?= htmlspecialchars($game['genre_name']) ?></span>

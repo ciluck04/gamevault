@@ -29,14 +29,14 @@ $games = $stmt->fetchAll();
         <div style="text-align:center; padding: 60px; color:#555;">
             <p style="font-size:48px">🎮</p>
             <p style="margin-top:16px">Twoja lista życzeń jest pusta.</p>
-            <a href="games.php" class="btn" style="margin-top:16px">Przeglądaj gry</a>
+            <a href="games.php" class="btn" style="margin-top:16px; display:inline-block;">Przeglądaj gry</a>
         </div>
     <?php else: ?>
         <div class="games-grid">
             <?php foreach ($games as $game): ?>
             <div class="game-card">
                 <a href="game_detail.php?id=<?= $game['id'] ?>" style="text-decoration:none;">
-                    <img src="https://via.placeholder.com/400x200/1a1a2e/7c6af7?text=<?= urlencode($game['title']) ?>" 
+                    <img src="<?= $game['image_url'] ? htmlspecialchars($game['image_url']) : 'https://via.placeholder.com/400x200/1a1a2e/7c6af7?text='.urlencode($game['title']) ?>" 
                          alt="<?= htmlspecialchars($game['title']) ?>">
                     <div class="game-card-body">
                         <h3><?= htmlspecialchars($game['title']) ?></h3>
@@ -46,7 +46,7 @@ $games = $stmt->fetchAll();
                 </a>
                 <div style="padding: 0 14px 14px;">
                     <a href="game_detail.php?id=<?= $game['id'] ?>&wishlist=remove" 
-                       class="btn btn-outline" style="width:100%; text-align:center; font-size:13px;">
+                       class="btn btn-outline" style="width:100%; text-align:center; font-size:13px; display:block;">
                         ❌ Usuń z listy
                     </a>
                 </div>

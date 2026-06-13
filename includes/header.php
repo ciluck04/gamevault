@@ -15,6 +15,7 @@
         <li><a href="/gamevault/search.php">Szukaj</a></li>
         <li><a href="/gamevault/top.php">Top 10</a></li>
         <?php if (isset($_SESSION['user_id'])): ?>
+            <li><a href="/gamevault/profile.php">Mój profil</a></li>
             <li><a href="/gamevault/wishlist.php">Lista życzeń</a></li>
             <?php if ($_SESSION['role'] === 'admin'): ?>
                 <li><a href="/gamevault/admin/">Panel admina</a></li>

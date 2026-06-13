@@ -35,7 +35,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_SESSION['user_id'])) {
     } elseif (empty($comment)) {
         $error = 'Komentarz nie może być pusty.';
     } else {
-        // Sprawdź czy już oceniał
         $check = $pdo->prepare("SELECT id FROM reviews WHERE game_id = ? AND user_id = ?");
         $check->execute([$id, $_SESSION['user_id']]);
         if ($check->fetch()) {
@@ -87,9 +86,9 @@ if (isset($_GET['wishlist']) && isset($_SESSION['user_id'])) {
 <div class="container">
     <div style="display: grid; grid-template-columns: 300px 1fr; gap: 40px; margin-bottom: 40px;">
         <div>
-            <img src="https://via.placeholder.com/300x400/1a1a2e/7c6af7?text=<?= urlencode($game['title']) ?>" 
+            <img src="<?= $game['image_url'] ? htmlspecialchars($game['image_url']) : 'https://via.placeholder.com/300x400/1a1a2e/7c6af7?text='.urlencode($game['title']) ?>" 
                  alt="<?= htmlspecialchars($game['title']) ?>"
-                 style="width:100%; border-radius: 12px; border: 1px solid #2a2a4a;">
+                 style="width:100%; border-radius: 12px; border: 1px solid #2a2a4a; object-fit:cover; max-height:400px;">
         </div>
         <div>
             <span class="genre" style="font-size:13px"><?= htmlspecialchars($game['genre_name']) ?></span>
@@ -112,6 +111,10 @@ if (isset($_GET['wishlist']) && isset($_SESSION['user_id'])) {
                 <tr>
                     <td style="color:#888; padding: 4px 16px 4px 0;">Platforma</td>
                     <td style="color:#fff"><?= htmlspecialchars($game['platform']) ?></td>
+                </tr>
+                <tr>
+                    <td style="color:#888; padding: 4px 16px 4px 0;">Gatunek</td>
+                    <td style="color:#fff"><?= htmlspecialchars($game['genre_name']) ?></td>
                 </tr>
             </table>
 
