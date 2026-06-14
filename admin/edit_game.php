@@ -28,22 +28,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $genre_id = (int)$_POST['genre_id'];
     $release_year = (int)$_POST['release_year'];
     $platform = trim($_POST['platform']);
+    $image_url = $game['image_url'];
 
-    if (empty($title) || empty($description) || empty($platform)) {
-        $error = 'Wypełnij wszystkie pola!';
-    } else {
-        $stmt = $pdo->prepare("
-            UPDATE games 
-            SET title=?, description=?, genre_id=?, release_year=?, platform=? 
-            WHERE id=?
-        ");
-        $stmt->execute([$title, $description, $genre_id, $release_year, $platform, $id]);
-        $success = 'Gra zaktualizowana!';
-        $game['title'] = $title;
-        $game['description'] = $description;
-        $game['genre_id'] = $genre_id;
-        $game['release_year'] = $release_year;
-        $game['platform'] = $platform;
+    // Obsługa nowego pliku
+    if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
+        $allowed = ['jpg', 'jpeg', 'png', 'webp'];
+        $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
+
+        if (!in_array($ext, $allowed)) {
+            $error = 'Dozwolone formaty: JPG, PNG, WEBP.';
+        } elseif ($_FILES['image']['size'] > 5 * 1024 * 1024) {
+            $error = 'Plik jest za duży (max 5MB).';
+        } else {
+            $filename = uniqid('game_') . '.' . $ext;
+            $upload_path = '../images/' . $filename;
+            move_uploaded_file($_FILES['image']['tmp_name'], $upload_path);
+            $image_url = '/gamevault/images/' . $filename;
+        }
+    }
+
+    if (empty($error)) {
+        if (empty($title) || empty($description) || empty($platform)) {
+            $error = 'Wypełnij wszystkie pola!';
+        } else {
+            $stmt = $pdo->prepare("
+                UPDATE games 
+                SET title=?, description=?, genre_id=?, release_year=?, platform=?, image_url=?
+                WHERE id=?
+            ");
+            $stmt->execute([$title, $description, $genre_id, $release_year, $platform, $image_url, $id]);
+            $success = 'Gra zaktualizowana!';
+            $game['title'] = $title;
+            $game['description'] = $description;
+            $game['genre_id'] = $genre_id;
+            $game['release_year'] = $release_year;
+            $game['platform'] = $platform;
+            $game['image_url'] = $image_url;
+        }
     }
 }
 ?>
@@ -62,7 +83,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="alert alert-success"><?= $success ?></div>
         <?php endif; ?>
 
-        <form method="POST">
+        <?php if ($game['image_url']): ?>
+        <div style="margin-bottom:20px;">
+            <p style="color:#888; font-size:13px; margin-bottom:8px;">Aktualna okładka:</p>
+            <img src="<?= htmlspecialchars($game['image_url']) ?>" 
+                 style="height:150px; border-radius:8px; border:1px solid #2a2a4a; object-fit:cover;">
+        </div>
+        <?php endif; ?>
+
+        <form method="POST" enctype="multipart/form-data">
             <div class="form-group">
                 <label>Tytuł gry</label>
                 <input type="text" name="title" value="<?= htmlspecialchars($game['title']) ?>" required>
@@ -88,6 +117,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="form-group">
                 <label>Platforma</label>
                 <input type="text" name="platform" value="<?= htmlspecialchars($game['platform']) ?>" required>
+            </div>
+            <div class="form-group">
+                <label>Zmień okładkę (zostaw puste jeśli bez zmian)</label>
+                <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp"
+                       style="background:#0f0f1a; border:1px solid #2a2a4a; border-radius:8px; 
+                              padding:10px; width:100%; color:#e0e0e0;">
             </div>
             <button type="submit" class="btn" style="width:100%">Zapisz zmiany</button>
         </form>

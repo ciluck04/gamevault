@@ -17,16 +17,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $genre_id = (int)$_POST['genre_id'];
     $release_year = (int)$_POST['release_year'];
     $platform = trim($_POST['platform']);
+    $image_url = '';
 
-    if (empty($title) || empty($description) || empty($platform)) {
-        $error = 'Wypełnij wszystkie pola!';
-    } else {
-        $stmt = $pdo->prepare("
-            INSERT INTO games (title, description, genre_id, release_year, platform) 
-            VALUES (?, ?, ?, ?, ?)
-        ");
-        $stmt->execute([$title, $description, $genre_id, $release_year, $platform]);
-        $success = 'Gra została dodana!';
+    // Obsługa wgranego pliku
+    if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
+        $allowed = ['jpg', 'jpeg', 'png', 'webp'];
+        $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
+        
+        if (!in_array($ext, $allowed)) {
+            $error = 'Dozwolone formaty: JPG, PNG, WEBP.';
+        } elseif ($_FILES['image']['size'] > 5 * 1024 * 1024) {
+            $error = 'Plik jest za duży (max 5MB).';
+        } else {
+            $filename = uniqid('game_') . '.' . $ext;
+            $upload_path = '../images/' . $filename;
+            move_uploaded_file($_FILES['image']['tmp_name'], $upload_path);
+            $image_url = '/gamevault/images/' . $filename;
+        }
+    }
+
+    if (empty($error)) {
+        if (empty($title) || empty($description) || empty($platform)) {
+            $error = 'Wypełnij wszystkie pola!';
+        } else {
+            $stmt = $pdo->prepare("
+                INSERT INTO games (title, description, genre_id, release_year, platform, image_url) 
+                VALUES (?, ?, ?, ?, ?, ?)
+            ");
+            $stmt->execute([$title, $description, $genre_id, $release_year, $platform, $image_url]);
+            $success = 'Gra została dodana!';
+        }
     }
 }
 ?>
@@ -45,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="alert alert-success"><?= $success ?></div>
         <?php endif; ?>
 
-        <form method="POST">
+        <form method="POST" enctype="multipart/form-data">
             <div class="form-group">
                 <label>Tytuł gry</label>
                 <input type="text" name="title" required>
@@ -69,6 +89,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="form-group">
                 <label>Platforma (np. PC, PS5, Xbox)</label>
                 <input type="text" name="platform" required>
+            </div>
+            <div class="form-group">
+                <label>Okładka gry (JPG, PNG, WEBP – max 5MB)</label>
+                <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp"
+                       style="background:#0f0f1a; border:1px solid #2a2a4a; border-radius:8px; 
+                              padding:10px; width:100%; color:#e0e0e0;">
             </div>
             <button type="submit" class="btn" style="width:100%">Dodaj grę</button>
         </form>
