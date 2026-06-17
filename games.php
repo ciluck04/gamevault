@@ -1,6 +1,7 @@
 <?php
-require 'includes/db.php';
-require 'includes/header.php';
+require_once 'includes/db.php';
+require_once 'includes/header.php';
+require_once 'includes/footer.php';
 
 $genre_filter = isset($_GET['genre']) ? (int)$_GET['genre'] : 0;
 

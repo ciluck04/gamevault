@@ -1,6 +1,7 @@
 <?php
-require 'includes/db.php';
-require 'includes/header.php';
+require_once 'includes/db.php';
+require_once 'includes/header.php';
+require_once 'includes/footer.php';
 
 $stmt = $pdo->query("
     SELECT g.*, gen.name as genre_name,

@@ -1,6 +1,6 @@
 <?php
-require 'includes/db.php';
-require 'includes/header.php';
+require_once 'includes/db.php';
+require_once 'includes/header.php';
 
 $error = '';
 
@@ -16,6 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user = $stmt->fetch();
 
         if ($user && password_verify($password, $user['password'])) {
+            session_regenerate_id(true);
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['username'] = $user['username'];
             $_SESSION['role'] = $user['role'];
@@ -49,4 +50,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </form>
 </div>
 
-<?php require 'includes/footer.php'; ?>
+<?php require_once 'includes/footer.php'; ?>
