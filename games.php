@@ -1,11 +1,14 @@
 <?php
 require_once 'includes/db.php';
 require_once 'includes/header.php';
-require_once 'includes/footer.php';
 
+// FILTROWANIE: Sprawdzenie, czy w URL istnieje parametr 'genre' (np. games.php?genre=2).
+// Rzutowanie na (int) to zabezpieczenie przed SQL Injection. Jeśli brak parametru, przypisuje 0.
 $genre_filter = isset($_GET['genre']) ? (int)$_GET['genre'] : 0;
 
 if ($genre_filter) {
+    // Jeśli wybrano konkretny gatunek, pobieramy tylko powiązane z nim gry.
+    // Używamy znaku ? i metody execute, aby bezpiecznie przekazać zmienną.
     $stmt = $pdo->prepare("
         SELECT g.*, gen.name as genre_name 
         FROM games g 
@@ -15,6 +18,7 @@ if ($genre_filter) {
     ");
     $stmt->execute([$genre_filter]);
 } else {
+    // Jeśli $genre_filter to 0 (brak filtra), pobieramy wszystkie gry z bazy
     $stmt = $pdo->query("
         SELECT g.*, gen.name as genre_name 
         FROM games g 
@@ -23,6 +27,8 @@ if ($genre_filter) {
     ");
 }
 $games = $stmt->fetchAll();
+
+// Pobranie listy wszystkich gatunków do wygenerowania przycisków filtrujących
 $genres = $pdo->query("SELECT * FROM genres ORDER BY name")->fetchAll();
 ?>
 
@@ -31,6 +37,7 @@ $genres = $pdo->query("SELECT * FROM genres ORDER BY name")->fetchAll();
 
     <div style="margin: 20px 0; display: flex; gap: 10px; flex-wrap: wrap;">
         <a href="games.php" class="btn <?= $genre_filter === 0 ? '' : 'btn-outline' ?>">Wszystkie</a>
+        
         <?php foreach ($genres as $genre): ?>
             <a href="games.php?genre=<?= $genre['id'] ?>" 
                class="btn <?= $genre_filter === $genre['id'] ? '' : 'btn-outline' ?>">
@@ -58,4 +65,6 @@ $genres = $pdo->query("SELECT * FROM genres ORDER BY name")->fetchAll();
     </div>
 </div>
 
-<?php require 'includes/footer.php'; ?>
+<script src="js/games-filter.js"></script>
+
+<?php require_once 'includes/footer.php';

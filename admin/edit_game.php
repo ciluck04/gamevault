@@ -1,20 +1,24 @@
 <?php
 require_once 'includes/db.php';
 require_once 'includes/header.php';
-require_once 'includes/footer.php';
 
+// Weryfikacja sesji: dostęp tylko dla ról 'admin'
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     header('Location: ../index.php');
     exit;
 }
 
+// Pobranie ID z URL (rzutowanie na int chroni przed SQL Injection)
 $id = (int)$_GET['id'];
+// Pobranie słownika gatunków dla pola <select>
 $genres = $pdo->query("SELECT * FROM genres ORDER BY name")->fetchAll();
 
+// Pobranie danych konkretnej gry z bazy (użycie parametru ? chroni przed SQL Injection)
 $stmt = $pdo->prepare("SELECT * FROM games WHERE id = ?");
 $stmt->execute([$id]);
 $game = $stmt->fetch();
 
+// Jeśli gra o podanym ID nie istnieje, powrót do listy
 if (!$game) {
     header('Location: index.php');
     exit;
@@ -23,24 +27,31 @@ if (!$game) {
 $error = '';
 $success = '';
 
+// Obsługa wysłania formularza z zapisanymi zmianami
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Oczyszczanie wejścia z białych znaków (trim) i rzutowanie typów
     $title = trim($_POST['title']);
     $description = trim($_POST['description']);
     $genre_id = (int)$_POST['genre_id'];
     $release_year = (int)$_POST['release_year'];
     $platform = trim($_POST['platform']);
+    
+    // Domyślnie zachowujemy stary obrazek z bazy
     $image_url = $game['image_url'];
 
-    // Obsługa nowego pliku
+    // Obsługa wgrania nowego pliku (jeśli został dodany w formularzu)
     if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
         $allowed = ['jpg', 'jpeg', 'png', 'webp'];
         $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
 
+        // Walidacja: rozszerzenie pliku
         if (!in_array($ext, $allowed)) {
             $error = 'Dozwolone formaty: JPG, PNG, WEBP.';
+        // Walidacja: maksymalny rozmiar pliku (5MB)
         } elseif ($_FILES['image']['size'] > 5 * 1024 * 1024) {
             $error = 'Plik jest za duży (max 5MB).';
         } else {
+            // Generowanie unikalnej nazwy i nadpisanie zmiennej $image_url nową ścieżką
             $filename = uniqid('game_') . '.' . $ext;
             $upload_path = '../images/' . $filename;
             move_uploaded_file($_FILES['image']['tmp_name'], $upload_path);
@@ -48,10 +59,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    // Jeśli brak błędów walidacji pliku, sprawdzamy wymagane pola
     if (empty($error)) {
         if (empty($title) || empty($description) || empty($platform)) {
             $error = 'Wypełnij wszystkie pola!';
         } else {
+            // Aktualizacja rekordu w bazie danych (Prepared Statement)
             $stmt = $pdo->prepare("
                 UPDATE games 
                 SET title=?, description=?, genre_id=?, release_year=?, platform=?, image_url=?
@@ -59,6 +72,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ");
             $stmt->execute([$title, $description, $genre_id, $release_year, $platform, $image_url, $id]);
             $success = 'Gra zaktualizowana!';
+            
+            // Aktualizacja lokalnej tablicy, aby widok od razu odświeżył dane po zapisie
             $game['title'] = $title;
             $game['description'] = $description;
             $game['genre_id'] = $genre_id;
@@ -130,4 +145,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 </div>
 
-<?php require '../includes/footer.php'; ?>
+<?php require_once 'includes/footer.php';

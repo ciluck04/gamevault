@@ -1,19 +1,19 @@
 <?php
 require_once 'includes/db.php';
 require_once 'includes/header.php';
-require_once 'includes/footer.php';
 
+// Dostęp tylko dla zalogowanych - inaczej przekierowanie do logowania
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
     exit;
 }
 
-// Pobierz dane użytkownika
+// Pobierz dane aktualnie zalogowanego użytkownika
 $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
 $stmt->execute([$_SESSION['user_id']]);
 $user = $stmt->fetch();
 
-// Pobierz recenzje użytkownika
+// Pobierz recenzje napisane przez tego użytkownika (JOIN z tabelą games po nazwę gry)
 $reviews = $pdo->prepare("
     SELECT r.*, g.title as game_title, g.id as game_id
     FROM reviews r
@@ -24,7 +24,7 @@ $reviews = $pdo->prepare("
 $reviews->execute([$_SESSION['user_id']]);
 $reviews = $reviews->fetchAll();
 
-// Pobierz listę życzeń
+// Pobierz listę życzeń użytkownika (JOIN z games i genres)
 $wishlist = $pdo->prepare("
     SELECT g.*, gen.name as genre_name
     FROM wishlist w
@@ -36,7 +36,7 @@ $wishlist = $pdo->prepare("
 $wishlist->execute([$_SESSION['user_id']]);
 $wishlist = $wishlist->fetchAll();
 
-// Zmiana hasła
+// Obsługa formularza zmiany hasła
 $error = '';
 $success = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -44,6 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $new = $_POST['new_password'];
     $new2 = $_POST['new_password2'];
 
+    // password_verify porównuje wpisane hasło z hashem w bazie
     if (!password_verify($old, $user['password'])) {
         $error = 'Stare hasło jest nieprawidłowe.';
     } elseif ($new !== $new2) {
@@ -51,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (strlen($new) < 6) {
         $error = 'Nowe hasło musi mieć minimum 6 znaków.';
     } else {
+        // password_hash tworzy bezpieczny, jednostronny hash hasła
         $hash = password_hash($new, PASSWORD_DEFAULT);
         $pdo->prepare("UPDATE users SET password = ? WHERE id = ?")->execute([$hash, $_SESSION['user_id']]);
         $success = 'Hasło zmienione!';
@@ -84,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             </div>
 
-            <!-- Zmiana hasła -->
+            <!-- Formularz zmiany hasła -->
             <div style="background:#1a1a2e; border-radius:16px; padding:24px; border:1px solid #2a2a4a; margin-top:20px;">
                 <h3 style="color:#fff; margin-bottom:16px;">Zmień hasło</h3>
                 <?php if ($error): ?>
@@ -138,28 +140,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             <?php endif; ?>
 
-<!-- Lista życzeń -->
-<h2 class="section-title">Lista <span>życzeń</span></h2>
-<?php if (empty($wishlist)): ?>
-    <p style="color:#888; margin-top:16px;">Twoja lista życzeń jest pusta.</p>
-<?php else: ?>
-    <div class="games-grid" style="margin-top:16px;">
-        <?php foreach ($wishlist as $game): ?>
-        <a href="game_detail.php?id=<?= $game['id'] ?>" style="text-decoration:none;">
-            <div class="game-card">
-                <div class="img-wrapper">
-                    <img src="<?= $game['image_url'] ? htmlspecialchars($game['image_url']) : 'https://via.placeholder.com/300x400/1a1a2e/7c6af7?text='.urlencode($game['title']) ?>" 
-                         alt="">
+            <!-- Lista życzeń -->
+            <h2 class="section-title">Lista <span>życzeń</span></h2>
+            <?php if (empty($wishlist)): ?>
+                <p style="color:#888; margin-top:16px;">Twoja lista życzeń jest pusta.</p>
+            <?php else: ?>
+                <div class="games-grid" style="margin-top:16px;">
+                    <?php foreach ($wishlist as $game): ?>
+                    <a href="game_detail.php?id=<?= $game['id'] ?>" style="text-decoration:none;">
+                        <div class="game-card">
+                            <div class="img-wrapper">
+                                <img src="<?= $game['image_url'] ? htmlspecialchars($game['image_url']) : 'https://via.placeholder.com/300x400/1a1a2e/7c6af7?text='.urlencode($game['title']) ?>" 
+                                     alt="">
+                            </div>
+                            <div class="game-card-body">
+                                <h3><?= htmlspecialchars($game['title']) ?></h3>
+                                <span class="genre"><?= htmlspecialchars($game['genre_name']) ?></span>
+                                <p class="year"><?= $game['release_year'] ?></p>
+                            </div>
+                        </div>
+                    </a>
+                    <?php endforeach; ?>
                 </div>
-                <div class="game-card-body">
-                    <h3><?= htmlspecialchars($game['title']) ?></h3>
-                    <span class="genre"><?= htmlspecialchars($game['genre_name']) ?></span>
-                    <p class="year"><?= $game['release_year'] ?></p>
-                </div>
-            </div>
-        </a>
-        <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
     </div>
-<?php endif; ?>
+</div>
 
-<?php require 'includes/footer.php'; ?>
+<?php require_once 'includes/footer.php'; ?>

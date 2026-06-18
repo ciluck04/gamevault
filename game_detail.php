@@ -1,15 +1,17 @@
 <?php
 require_once 'includes/db.php';
 require_once 'includes/header.php';
-require_once 'includes/footer.php';
 
+// Walidacja ID: jeśli brak ID w adresie URL, przekierowujemy na listę gier
 if (!isset($_GET['id'])) {
     header('Location: games.php');
     exit;
 }
 
+// Rzutowanie na int – kluczowe zabezpieczenie przed SQL Injection
 $id = (int)$_GET['id'];
 
+// Pobranie danych gry oraz nazwy jej gatunku (LEFT JOIN zapewnia, że gra załaduje się nawet bez przypisanego gatunku)
 $stmt = $pdo->prepare("
     SELECT g.*, gen.name as genre_name 
     FROM games g 
@@ -19,28 +21,35 @@ $stmt = $pdo->prepare("
 $stmt->execute([$id]);
 $game = $stmt->fetch();
 
+// Jeśli gra o podanym ID nie istnieje w bazie, powrót do listy
 if (!$game) {
     header('Location: games.php');
     exit;
 }
 
-// Dodawanie recenzji
+// --- LOGIKA RECENZJI ---
 $error = '';
 $success = '';
+
+// Sprawdzenie, czy wysłano formularz recenzji i czy użytkownik jest zalogowany
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_SESSION['user_id'])) {
     $rating = (int)$_POST['rating'];
     $comment = trim($_POST['comment']);
 
+    // Prosta walidacja danych wejściowych
     if ($rating < 1 || $rating > 10) {
         $error = 'Ocena musi być między 1 a 10.';
     } elseif (empty($comment)) {
         $error = 'Komentarz nie może być pusty.';
     } else {
+        // Blokada podwójnego głosowania: sprawdzamy, czy ten użytkownik ocenił już tę grę
         $check = $pdo->prepare("SELECT id FROM reviews WHERE game_id = ? AND user_id = ?");
         $check->execute([$id, $_SESSION['user_id']]);
+        
         if ($check->fetch()) {
             $error = 'Już oceniłeś tę grę!';
         } else {
+            // Wstawienie nowej recenzji do bazy
             $ins = $pdo->prepare("INSERT INTO reviews (game_id, user_id, rating, comment) VALUES (?, ?, ?, ?)");
             $ins->execute([$id, $_SESSION['user_id'], $rating, $comment]);
             $success = 'Recenzja dodana!';
@@ -48,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_SESSION['user_id'])) {
     }
 }
 
-// Pobierz recenzje
+// Pobranie recenzji z bazy połączonych z nazwami użytkowników (JOIN), od najnowszej (DESC)
 $reviews = $pdo->prepare("
     SELECT r.*, u.username 
     FROM reviews r 
@@ -59,26 +68,28 @@ $reviews = $pdo->prepare("
 $reviews->execute([$id]);
 $reviews = $reviews->fetchAll();
 
-// Średnia ocena
+// Obliczenie średniej ocen w locie przy pomocy wbudowanych funkcji SQL (AVG i ROUND na 1 miejsce po przecinku)
 $avg = $pdo->prepare("SELECT ROUND(AVG(rating), 1) as avg FROM reviews WHERE game_id = ?");
 $avg->execute([$id]);
 $avg_rating = $avg->fetch()['avg'];
 
-// Lista życzeń
+// --- LOGIKA LISTY ŻYCZEŃ ---
 $in_wishlist = false;
 if (isset($_SESSION['user_id'])) {
+    // Sprawdzenie, czy zalogowany użytkownik ma już tę grę na swojej liście życzeń
     $wcheck = $pdo->prepare("SELECT id FROM wishlist WHERE user_id = ? AND game_id = ?");
     $wcheck->execute([$_SESSION['user_id'], $id]);
     $in_wishlist = (bool)$wcheck->fetch();
 }
 
-// Dodaj/usuń z listy życzeń
+// Obsługa akcji z paska adresu (parametr wishlist=add lub wishlist=remove)
 if (isset($_GET['wishlist']) && isset($_SESSION['user_id'])) {
     if ($_GET['wishlist'] === 'add' && !$in_wishlist) {
         $pdo->prepare("INSERT INTO wishlist (user_id, game_id) VALUES (?, ?)")->execute([$_SESSION['user_id'], $id]);
     } elseif ($_GET['wishlist'] === 'remove' && $in_wishlist) {
         $pdo->prepare("DELETE FROM wishlist WHERE user_id = ? AND game_id = ?")->execute([$_SESSION['user_id'], $id]);
     }
+    // Przekierowanie czyszczące URL z akcji, zapobiega to przypadkowemu ponownemu dodaniu/usunięciu po odświeżeniu
     header("Location: game_detail.php?id=$id");
     exit;
 }
@@ -139,7 +150,6 @@ if (isset($_GET['wishlist']) && isset($_SESSION['user_id'])) {
         </div>
     </div>
 
-    <!-- RECENZJE -->
     <h2 class="section-title">Recenzje <span>użytkowników</span></h2>
 
     <?php if (isset($_SESSION['user_id'])): ?>
@@ -151,6 +161,7 @@ if (isset($_GET['wishlist']) && isset($_SESSION['user_id'])) {
             <?php if ($success): ?>
                 <div class="alert alert-success"><?= $success ?></div>
             <?php endif; ?>
+            
             <form method="POST">
                 <div class="form-group">
                     <label>Ocena (1-10)</label>
@@ -173,6 +184,7 @@ if (isset($_GET['wishlist']) && isset($_SESSION['user_id'])) {
         <?php if (empty($reviews)): ?>
             <p style="color:#888;">Brak recenzji. Bądź pierwszy!</p>
         <?php endif; ?>
+        
         <?php foreach ($reviews as $review): ?>
             <div style="background:#1a1a2e; border-radius:12px; padding:20px; margin-bottom:16px; border:1px solid #2a2a4a;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -189,5 +201,7 @@ if (isset($_GET['wishlist']) && isset($_SESSION['user_id'])) {
         <?php endforeach; ?>
     </div>
 </div>
+
+<script src="js/review.js"></script>
 
 <?php require 'includes/footer.php'; ?>

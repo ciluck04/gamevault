@@ -1,7 +1,6 @@
 <?php
 require_once 'includes/db.php';
 require_once 'includes/header.php';
-require_once 'includes/footer.php';
 
 $error = '';
 $success = '';
@@ -19,12 +18,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (strlen($password) < 6) {
         $error = 'Hasło musi mieć minimum 6 znaków.';
     } else {
-        // Sprawdź czy użytkownik istnieje
+        // Sprawdzamy czy username lub email już istnieje w bazie
         $check = $pdo->prepare("SELECT id FROM users WHERE username = ? OR email = ?");
         $check->execute([$username, $email]);
         if ($check->fetch()) {
             $error = 'Użytkownik o tej nazwie lub emailu już istnieje.';
         } else {
+            // password_hash - tworzy bezpieczny, jednostronny hash hasła (nigdy nie zapisujemy hasła w czystym tekście)
             $hash = password_hash($password, PASSWORD_DEFAULT);
             $stmt = $pdo->prepare("INSERT INTO users (username, email, password) VALUES (?, ?, ?)");
             $stmt->execute([$username, $email, $hash]);
@@ -66,4 +66,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </form>
 </div>
 
-<?php require 'includes/footer.php'; ?>
+<script src="js/register.js"></script>
+
+<?php require_once 'includes/footer.php'; ?>

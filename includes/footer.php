@@ -1,5 +1,5 @@
 <footer>
-    <p>© 2025 GameVault – Projekt na zaliczenie | Programowanie w Internecie</p>
+    <p>© 2026 GameVault – Projekt</p>
 </footer>
 </body>
 </html>

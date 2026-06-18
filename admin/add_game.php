@@ -1,50 +1,70 @@
 <?php
+// Wymagane pliki: połączenie z bazą i elementy widoku (header, footer)
 require_once 'includes/db.php';
 require_once 'includes/header.php';
-require_once 'includes/footer.php';
 
+// OCHRONA DOSTĘPU: Sprawdzamy, czy użytkownik jest zalogowany i czy ma uprawnienia administratora.
+// Jeśli nie, zostaje przekierowany na stronę główną.
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     header('Location: ../index.php');
     exit;
 }
 
+// Pobieranie listy gatunków z bazy danych, żeby wyświetlić je w formularzu (pole <select>)
 $genres = $pdo->query("SELECT * FROM genres ORDER BY name")->fetchAll();
 $error = '';
 $success = '';
 
+// Sprawdzamy, czy formularz został wysłany metodą POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Oczyszczanie danych wejściowych z białych znaków
     $title = trim($_POST['title']);
     $description = trim($_POST['description']);
-    $genre_id = (int)$_POST['genre_id'];
+    $genre_id = (int)$_POST['genre_id']; // Rzutowanie na int dla bezpieczeństwa (zapobiega SQL Injection)
     $release_year = (int)$_POST['release_year'];
     $platform = trim($_POST['platform']);
     $image_url = '';
 
-    // Obsługa wgranego pliku
+    // OBSŁUGA WGRYWANIA PLIKU (okładki gry)
+    // Sprawdzamy, czy plik został wysłany i czy nie wystąpiły błędy podczas przesyłania ('error' === 0)
     if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
         $allowed = ['jpg', 'jpeg', 'png', 'webp'];
+        // Pobieranie rozszerzenia z nazwy pliku i zamiana na małe litery
         $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
         
+        // Walidacja 1: Czy rozszerzenie jest na liście dozwolonych
         if (!in_array($ext, $allowed)) {
             $error = 'Dozwolone formaty: JPG, PNG, WEBP.';
+        // Walidacja 2: Czy plik nie przekracza dopuszczalnego rozmiaru (5MB w bajtach)
         } elseif ($_FILES['image']['size'] > 5 * 1024 * 1024) {
             $error = 'Plik jest za duży (max 5MB).';
         } else {
+            // Generowanie unikalnej nazwy pliku, aby uniknąć nadpisania plików o tej samej nazwie
             $filename = uniqid('game_') . '.' . $ext;
+            // Ścieżka docelowa na serwerze, gdzie zapiszemy plik
             $upload_path = '../images/' . $filename;
+            
+            // Przenosimy plik z tymczasowej lokalizacji (tmp_name) do docelowego folderu
             move_uploaded_file($_FILES['image']['tmp_name'], $upload_path);
+            
+            // Ścieżka relatywna, którą zapiszemy w bazie danych
             $image_url = '/gamevault/images/' . $filename;
         }
     }
 
+    // DODAWANIE DO BAZY DANYCH
+    // Jeśli nie ma błędów z plikiem, sprawdzamy czy wymagane pola nie są puste
     if (empty($error)) {
         if (empty($title) || empty($description) || empty($platform)) {
             $error = 'Wypełnij wszystkie pola!';
         } else {
+            // Przygotowanie zapytania SQL za pomocą PreparedStatement.
+            // Znak zapytania (?) zapobiega atakom SQL Injection, bo oddziela kod SQL od danych uzytkownika.
             $stmt = $pdo->prepare("
                 INSERT INTO games (title, description, genre_id, release_year, platform, image_url) 
                 VALUES (?, ?, ?, ?, ?, ?)
             ");
+            // Wykonanie zapytania z przekazaniem zmiennych
             $stmt->execute([$title, $description, $genre_id, $release_year, $platform, $image_url]);
             $success = 'Gra została dodana!';
         }
@@ -102,4 +122,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 </div>
 
-<?php require '../includes/footer.php'; ?>
+<?php require_once 'includes/footer.php';

@@ -1,13 +1,14 @@
 <?php
 require_once 'includes/db.php';
 require_once 'includes/header.php';
-require_once 'includes/footer.php';
 
+// Dostęp tylko dla zalogowanych - gość jest przekierowany do logowania
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
     exit;
 }
 
+// JOIN wishlist z games - pobieramy pełne dane gier, które user dodał do listy życzeń
 $stmt = $pdo->prepare("
     SELECT g.*, gen.name as genre_name 
     FROM wishlist w
@@ -59,4 +60,4 @@ $games = $stmt->fetchAll();
     <?php endif; ?>
 </div>
 
-<?php require 'includes/footer.php'; ?>
+<?php require_once 'includes/footer.php'; ?>

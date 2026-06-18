@@ -1,12 +1,12 @@
 <?php
 require_once 'includes/db.php';
 require_once 'includes/header.php';
-require_once 'includes/footer.php';
 
 $query = isset($_GET['q']) ? trim($_GET['q']) : '';
 $games = [];
 
 if ($query !== '') {
+    // LIKE z % po obu stronach - szukamy frazy w jakimkolwiek miejscu tytułu/opisu/gatunku
     $stmt = $pdo->prepare("
         SELECT g.*, gen.name as genre_name 
         FROM games g 
@@ -40,8 +40,10 @@ if ($query !== '') {
             <?php foreach ($games as $game): ?>
             <a href="game_detail.php?id=<?= $game['id'] ?>" style="text-decoration:none;">
                 <div class="game-card">
-                    <img src="https://via.placeholder.com/400x200/1a1a2e/7c6af7?text=<?= urlencode($game['title']) ?>" 
-                         alt="<?= htmlspecialchars($game['title']) ?>">
+                    <div class="img-wrapper">
+                        <img src="<?= $game['image_url'] ? htmlspecialchars($game['image_url']) : 'https://via.placeholder.com/300x400/1a1a2e/7c6af7?text='.urlencode($game['title']) ?>" 
+                             alt="">
+                    </div>
                     <div class="game-card-body">
                         <h3><?= htmlspecialchars($game['title']) ?></h3>
                         <span class="genre"><?= htmlspecialchars($game['genre_name']) ?></span>
@@ -54,4 +56,4 @@ if ($query !== '') {
     <?php endif; ?>
 </div>
 
-<?php require 'includes/footer.php'; ?>
+<?php require_once 'includes/footer.php'; ?>

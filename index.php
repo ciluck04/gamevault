@@ -1,8 +1,11 @@
 <?php
 require_once 'includes/db.php';
 require_once 'includes/header.php';
-require_once 'includes/footer.php';
 
+// POBIERANIE NAJNOWSZYCH GIER
+// Pobieramy dane gier wraz z nazwą gatunku (LEFT JOIN).
+// ORDER BY g.created_at DESC sortuje wyniki od najnowszych do najstarszych.
+// LIMIT 6 ogranicza wynik zapytania do maksymalnie 6 rekordów (dla optymalizacji i wyglądu sekcji hero/grid).
 $stmt = $pdo->query("
     SELECT g.*, gen.name as genre_name 
     FROM games g 
@@ -23,6 +26,7 @@ $games = $stmt->fetchAll();
 
 <div class="container">
     <h2 class="section-title">Najnowsze <span>gry</span></h2>
+    
     <div class="games-grid">
         <?php foreach ($games as $game): ?>
         <a href="game_detail.php?id=<?= $game['id'] ?>" style="text-decoration:none;">
@@ -42,4 +46,4 @@ $games = $stmt->fetchAll();
     </div>
 </div>
 
-<?php require 'includes/footer.php'; ?>
+<?php require_once 'includes/footer.php';

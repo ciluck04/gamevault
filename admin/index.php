@@ -1,13 +1,15 @@
 <?php
 require_once 'includes/db.php';
 require_once 'includes/header.php';
-require_once 'includes/footer.php';
 
+// Weryfikacja sesji: blokada dostępu dla użytkowników bez uprawnień 'admin'
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     header('Location: ../index.php');
     exit;
 }
 
+// Pobranie wszystkich gier wraz z nazwą ich gatunku
+// LEFT JOIN gwarantuje pobranie gry z bazy, nawet jeśli jej gatunek został usunięty lub nie istnieje
 $games = $pdo->query("
     SELECT g.*, gen.name as genre_name 
     FROM games g 
@@ -37,12 +39,14 @@ $games = $pdo->query("
             <?php foreach ($games as $game): ?>
             <tr>
                 <td style="color:#555">#<?= $game['id'] ?></td>
+                
                 <td><strong style="color:#fff"><?= htmlspecialchars($game['title']) ?></strong></td>
                 <td><span class="genre" style="font-size:12px"><?= htmlspecialchars($game['genre_name']) ?></span></td>
                 <td><?= $game['release_year'] ?></td>
                 <td style="color:#888"><?= htmlspecialchars($game['platform']) ?></td>
                 <td>
                     <a href="edit_game.php?id=<?= $game['id'] ?>" class="btn btn-outline" style="padding:6px 14px; font-size:13px;">✏️ Edytuj</a>
+                    
                     <a href="delete_game.php?id=<?= $game['id'] ?>" class="btn" 
                        style="padding:6px 14px; font-size:13px; background:#a33; margin-left:6px;"
                        onclick="return confirm('Na pewno usunąć tę grę?')">🗑️ Usuń</a>
@@ -53,4 +57,4 @@ $games = $pdo->query("
     </table>
 </div>
 
-<?php require '../includes/footer.php'; ?>
+<?php require_once 'includes/footer.php';

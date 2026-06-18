@@ -1,8 +1,10 @@
 <?php
 require_once 'includes/db.php';
 require_once 'includes/header.php';
-require_once 'includes/footer.php';
 
+// LEFT JOIN reviews + AVG - liczymy średnią ocenę dla każdej gry
+// GROUP BY g.id - grupujemy wyniki po grze (inaczej AVG nie zadziała poprawnie)
+// ORDER BY avg_rating DESC - sortujemy od najwyżej ocenionej gry
 $stmt = $pdo->query("
     SELECT g.*, gen.name as genre_name,
            ROUND(AVG(r.rating), 1) as avg_rating,
@@ -57,4 +59,4 @@ $games = $stmt->fetchAll();
     </table>
 </div>
 
-<?php require 'includes/footer.php'; ?>
+<?php require_once 'includes/footer.php'; ?>
