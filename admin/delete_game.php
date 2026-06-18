@@ -1,6 +1,6 @@
 <?php
 // Połączenie z bazą danych i ewentualny start sesji
-require '../includes/db.php';
+require_once '../includes/db.php';
 
 // Weryfikacja sesji: zablokowanie dostępu dla osób bez uprawnień administratora
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {

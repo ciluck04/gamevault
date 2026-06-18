@@ -1,7 +1,7 @@
 <?php
 // Wymagane pliki: połączenie z bazą i elementy widoku (header, footer)
-require_once 'includes/db.php';
-require_once 'includes/header.php';
+require_once '../includes/db.php';
+require_once '../includes/header.php';
 
 // OCHRONA DOSTĘPU: Sprawdzamy, czy użytkownik jest zalogowany i czy ma uprawnienia administratora.
 // Jeśli nie, zostaje przekierowany na stronę główną.
@@ -122,4 +122,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 </div>
 
-<?php require_once 'includes/footer.php';
+<?php require_once '../includes/footer.php';

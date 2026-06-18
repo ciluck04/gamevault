@@ -1,6 +1,6 @@
 <?php
-require_once 'includes/db.php';
-require_once 'includes/header.php';
+require_once '../includes/db.php';
+require_once '../includes/header.php';
 
 // Weryfikacja sesji: blokada dostępu dla użytkowników bez uprawnień 'admin'
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
@@ -57,4 +57,4 @@ $games = $pdo->query("
     </table>
 </div>
 
-<?php require_once 'includes/footer.php';
+<?php require_once '../includes/footer.php';

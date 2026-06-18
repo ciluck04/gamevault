@@ -1,6 +1,6 @@
 <?php
-require_once 'includes/db.php';
-require_once 'includes/header.php';
+require_once '../includes/db.php';
+require_once '../includes/header.php';
 
 // Weryfikacja sesji: dostęp tylko dla ról 'admin'
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
@@ -145,4 +145,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 </div>
 
-<?php require_once 'includes/footer.php';
+<?php require_once '../includes/footer.php';
